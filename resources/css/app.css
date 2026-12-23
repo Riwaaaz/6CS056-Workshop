@@ -1,9 +1,23 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Project colours and heading font, used as bg-navy-900, text-clay-600, font-serif ... */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-cream-50: #fdf9f1;
+    --color-cream-100: #f7f0e3;
+    --color-cream-200: #eadfcb;
+    --color-cream-300: #cfc0a4;
+
+    --color-clay-100: #fae5da;
+    --color-clay-400: #e58a63;
+    --color-clay-600: #b9512b;
+
+    --color-navy-100: #dfe5f0;
+    --color-navy-600: #4c5c7d;
+    --color-navy-700: #2c4270;
+    --color-navy-900: #172443;
+
+    --font-serif: Georgia, 'Times New Roman', serif;
 }

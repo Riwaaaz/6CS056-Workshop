@@ -1,45 +1,50 @@
 <x-layouts.app title="Students">
-    <h1>Students</h1>
+    <x-page-header label="Manage" title="Students" description="Search, view and manage the students of the institute.">
+        <x-button :href="route('students.create')">Create Student</x-button>
+    </x-page-header>
 
-    <a href="{{ route('students.create') }}" class="btn">Create Student</a>
+    <div class="overflow-hidden rounded-3xl border border-cream-200 bg-white shadow-sm">
+        <div class="border-b border-cream-200 p-4 md:flex md:items-center md:gap-4 md:p-6">
+            <label for="student-search" class="block text-sm font-semibold whitespace-nowrap text-navy-900">Search Students</label>
+            <input
+                type="search"
+                id="student-search"
+                placeholder="Search students..."
+                class="mt-1 block w-full rounded-full border border-cream-300 bg-cream-50 px-4 py-2 focus:border-clay-400 focus:ring-2 focus:ring-clay-100 focus:outline-none md:mt-0 md:max-w-sm"
+            >
+        </div>
 
-    <div class="form-group search-group">
-        <label for="student-search">Search Students</label>
-        <input
-            type="search"
-            id="student-search"
-            placeholder="Search students..."
-        >
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] text-left text-sm">
+                <thead class="bg-cream-100 text-xs tracking-wider text-navy-600 uppercase">
+                    <tr>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">ID</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Name</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Email</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Phone</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body">
+                    {{-- Students will be loaded using Fetch API --}}
+                    <tr>
+                        <td colspan="5" class="px-4 py-6 text-center text-navy-600">Loading students...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody id="student-table-body">
-            {{-- Students will be loaded using Fetch API --}}
-            <tr>
-                <td colspan="5">Loading students...</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <div id="student-pagination" class="pagination">
-        <button type="button" id="student-previous" class="btn" disabled>
+    <div id="student-pagination" class="mt-4 flex items-center justify-center gap-4 text-sm text-navy-600 md:justify-end">
+        <x-button type="button" id="student-previous" variant="secondary" disabled>
             Previous
-        </button>
+        </x-button>
         <span id="student-page">
             Page 1
         </span>
-        <button type="button" id="student-next" class="btn">
+        <x-button type="button" id="student-next" variant="secondary">
             Next
-        </button>
+        </x-button>
     </div>
 
     <script>
@@ -97,7 +102,7 @@
                 console.error(error);
                 studentTableBody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="error">Could not load students. Please try again.</td>
+                        <td colspan="5" class="px-4 py-6 text-center text-red-600">Could not load students. Please try again.</td>
                     </tr>`;
             }
         }
@@ -115,7 +120,7 @@
             if (data.students.length === 0) {
                 studentTableRows = `
                     <tr>
-                        <td colspan="5">No students found.</td>
+                        <td colspan="5" class="px-4 py-6 text-center text-navy-600">No students found.</td>
                     </tr>`;
                 return studentTableRows;
             }
@@ -124,19 +129,19 @@
 
             data.students.forEach(student => {
                 studentTableRows += `
-                    <tr>
-                        <td>${student.id}</td>
-                        <td>${escapeHtml(student.name)}</td>
-                        <td>${escapeHtml(student.email)}</td>
-                        <td>${escapeHtml(student.phone)}</td>
-                        <td>
-                            <a href="/students/${student.id}">View</a>
-                            <a href="/students/${student.id}/edit">Edit</a>
-                            <form action="/students/${student.id}" method="POST" class="inline-form"
+                    <tr class="border-b border-cream-200 last:border-b-0 hover:bg-cream-50">
+                        <td class="px-4 py-4 md:px-6 whitespace-nowrap">${student.id}</td>
+                        <td class="px-4 py-4 md:px-6 min-w-40 font-serif text-base font-bold text-navy-900">${escapeHtml(student.name)}</td>
+                        <td class="px-4 py-4 md:px-6 whitespace-nowrap">${escapeHtml(student.email)}</td>
+                        <td class="px-4 py-4 md:px-6 whitespace-nowrap">${escapeHtml(student.phone)}</td>
+                        <td class="px-4 py-4 md:px-6 whitespace-nowrap">
+                            <a href="/students/${student.id}" class="mr-3 font-medium text-navy-700 underline decoration-clay-400 decoration-2 underline-offset-4 hover:text-clay-600">View</a>
+                            <a href="/students/${student.id}/edit" class="mr-3 font-medium text-navy-700 underline decoration-clay-400 decoration-2 underline-offset-4 hover:text-clay-600">Edit</a>
+                            <form action="/students/${student.id}" method="POST" class="inline-block"
                                   onsubmit="return confirm('Are you sure you want to delete this record?')">
                                 <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
                                 <input type="hidden" name="_method" value="DELETE">
-                                <button type="submit" class="btn">Delete</button>
+                                <x-button type="submit" variant="danger">Delete</x-button>
                             </form>
                         </td>
                     </tr>`;
