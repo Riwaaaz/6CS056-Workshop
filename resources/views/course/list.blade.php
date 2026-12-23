@@ -1,53 +1,58 @@
 <x-layouts.app title="Courses">
-    <h1>Courses</h1>
+    <x-page-header label="Manage" title="Courses" description="Search, view and manage your training courses.">
+        <x-button :href="route('courses.create')">Create Course</x-button>
+    </x-page-header>
 
-    <a href="{{ route('courses.create') }}" class="btn">Create Course</a>
+    <div class="overflow-hidden rounded-3xl border border-cream-200 bg-white shadow-sm">
+        <div class="border-b border-cream-200 p-4 md:flex md:items-center md:gap-4 md:p-6">
+            <label for="course-search" class="block text-sm font-semibold whitespace-nowrap text-navy-900">Search Courses</label>
+            <input
+                type="search"
+                id="course-search"
+                placeholder="Search by course name..."
+                class="mt-1 block w-full rounded-full border border-cream-300 bg-cream-50 px-4 py-2 focus:border-clay-400 focus:ring-2 focus:ring-clay-100 focus:outline-none md:mt-0 md:max-w-sm"
+            >
+        </div>
 
-    <div class="form-group search-group">
-        <label for="course-search">Search Courses</label>
-        <input
-            type="search"
-            id="course-search"
-            placeholder="Search by course name..."
-        >
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[1000px] text-left text-sm">
+                <thead class="bg-cream-100 text-xs tracking-wider text-navy-600 uppercase">
+                    <tr>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">ID</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Name</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Duration</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Fee</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Difficulty</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Active</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Owner</th>
+                        <th class="px-4 py-4 md:px-6 font-semibold whitespace-nowrap">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="course-results">
+                    @forelse($courses as $course)
+                        <tr class="border-b border-cream-200 last:border-b-0 hover:bg-cream-50">
+                            <td class="px-4 py-4 md:px-6 whitespace-nowrap">{{ $course->id }}</td>
+                            <td class="px-4 py-4 md:px-6 min-w-40 font-serif text-base font-bold text-navy-900">{{ $course->name }}</td>
+                            <td class="px-4 py-4 md:px-6 whitespace-nowrap">{{ $course->duration }} weeks</td>
+                            <td class="px-4 py-4 md:px-6 whitespace-nowrap">{{ number_format($course->fee, 2) }}</td>
+                            <td class="px-4 py-4 md:px-6 whitespace-nowrap">{{ $course->difficulty }}</td>
+                            <td class="px-4 py-4 md:px-6 whitespace-nowrap"><span class="rounded-full px-3 py-1 text-xs font-semibold {{ $course->is_active ? 'bg-navy-100 text-navy-900' : 'bg-clay-100 text-clay-600' }}">{{ $course->is_active ? 'Yes' : 'No' }}</span></td>
+                            <td class="px-4 py-4 md:px-6 whitespace-nowrap">{{ $course->user->name }} (ID {{ $course->user_id }})</td>
+                            <td class="px-4 py-4 md:px-6 whitespace-nowrap">
+                                <a href="{{ route('courses.show', $course) }}" class="mr-3 font-medium text-navy-700 underline decoration-clay-400 decoration-2 underline-offset-4 hover:text-clay-600">View</a>
+                                <a href="{{ route('courses.edit', $course) }}" class="mr-3 font-medium text-navy-700 underline decoration-clay-400 decoration-2 underline-offset-4 hover:text-clay-600">Edit</a>
+                                <x-delete-form :action="route('courses.destroy', $course)" />
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-4 py-6 text-center text-navy-600">No courses found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Duration</th>
-                <th>Fee</th>
-                <th>Difficulty</th>
-                <th>Active</th>
-                <th>Owner</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody id="course-results">
-            @forelse($courses as $course)
-                <tr>
-                    <td>{{ $course->id }}</td>
-                    <td>{{ $course->name }}</td>
-                    <td>{{ $course->duration }} weeks</td>
-                    <td>{{ number_format($course->fee, 2) }}</td>
-                    <td>{{ $course->difficulty }}</td>
-                    <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
-                    <td>{{ $course->user->name }} (ID {{ $course->user_id }})</td>
-                    <td>
-                        <a href="{{ route('courses.show', $course) }}">View</a>
-                        <a href="{{ route('courses.edit', $course) }}">Edit</a>
-                        <x-delete-form :action="route('courses.destroy', $course)" />
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="8">No courses found.</td>
-                </tr>
-            @endforelse
-        </tbody>
-    </table>
 
     <script>
         const searchInput = document.querySelector('#course-search');
@@ -82,7 +87,7 @@
                 if (data.courses.length === 0) {
                     courseResults.innerHTML = `
                         <tr>
-                            <td colspan="8">No courses found.</td>
+                            <td colspan="8" class="px-4 py-6 text-center text-navy-600">No courses found.</td>
                         </tr>`;
                     return;
                 }
@@ -97,7 +102,7 @@
                 console.error(error);
                 courseResults.innerHTML = `
                     <tr>
-                        <td colspan="8" class="error">Could not load courses. Please try again.</td>
+                        <td colspan="8" class="px-4 py-6 text-center text-red-600">Could not load courses. Please try again.</td>
                     </tr>`;
             }
         }
@@ -123,22 +128,22 @@
             });
 
             return `
-                <tr>
-                    <td>${course.id}</td>
-                    <td>${escapeHtml(course.name)}</td>
-                    <td>${course.duration} weeks</td>
-                    <td>${fee}</td>
-                    <td>${escapeHtml(course.difficulty)}</td>
-                    <td>${course.is_active ? 'Yes' : 'No'}</td>
-                    <td>${escapeHtml(course.user.name)} (ID ${course.user_id})</td>
-                    <td>
-                        <a href="/courses/${course.id}">View</a>
-                        <a href="/courses/${course.id}/edit">Edit</a>
-                        <form action="/courses/${course.id}" method="POST" class="inline-form"
+                <tr class="border-b border-cream-200 last:border-b-0 hover:bg-cream-50">
+                    <td class="px-4 py-4 md:px-6 whitespace-nowrap">${course.id}</td>
+                    <td class="px-4 py-4 md:px-6 min-w-40 font-serif text-base font-bold text-navy-900">${escapeHtml(course.name)}</td>
+                    <td class="px-4 py-4 md:px-6 whitespace-nowrap">${course.duration} weeks</td>
+                    <td class="px-4 py-4 md:px-6 whitespace-nowrap">${fee}</td>
+                    <td class="px-4 py-4 md:px-6 whitespace-nowrap">${escapeHtml(course.difficulty)}</td>
+                    <td class="px-4 py-4 md:px-6 whitespace-nowrap"><span class="rounded-full px-3 py-1 text-xs font-semibold ${course.is_active ? 'bg-navy-100 text-navy-900' : 'bg-clay-100 text-clay-600'}">${course.is_active ? 'Yes' : 'No'}</span></td>
+                    <td class="px-4 py-4 md:px-6 whitespace-nowrap">${escapeHtml(course.user.name)} (ID ${course.user_id})</td>
+                    <td class="px-4 py-4 md:px-6 whitespace-nowrap">
+                        <a href="/courses/${course.id}" class="mr-3 font-medium text-navy-700 underline decoration-clay-400 decoration-2 underline-offset-4 hover:text-clay-600">View</a>
+                        <a href="/courses/${course.id}/edit" class="mr-3 font-medium text-navy-700 underline decoration-clay-400 decoration-2 underline-offset-4 hover:text-clay-600">Edit</a>
+                        <form action="/courses/${course.id}" method="POST" class="inline-block"
                               onsubmit="return confirm('Are you sure you want to delete this record?')">
                             <input type="hidden" name="_token" value="${csrfToken}" autocomplete="off">
                             <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit" class="btn">Delete</button>
+                            <x-button type="submit" variant="danger">Delete</x-button>
                         </form>
                     </td>
                 </tr>`;
